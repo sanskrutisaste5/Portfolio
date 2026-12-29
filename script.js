@@ -8,384 +8,160 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ================= ELEMENTS ================= */
 
-    const header = document.querySelector(".header");
-
+    const sections = document.querySelectorAll(".page-section");
+    const navLinks = document.querySelectorAll("#nav-links a");
     const menuToggle = document.getElementById("menu-toggle");
-
-    const navLinks = document.getElementById("nav-links");
-
-    const navItems = document.querySelectorAll(".nav-link");
-
-    const backToTop = document.getElementById("back-to-top");
-
-    const currentYear = document.getElementById("current-year");
+    const navMenu = document.getElementById("nav-links");
+    const yearElement = document.getElementById("year");
 
 
     /* ================= CURRENT YEAR ================= */
 
-    if (currentYear) {
-        currentYear.textContent = new Date().getFullYear();
+    if (yearElement) {
+        yearElement.textContent = new Date().getFullYear();
     }
+
+
+    /* ================= SECTION NAVIGATION ================= */
+
+    function showSection(sectionId, updateHistory = true) {
+
+        const targetSection = document.getElementById(sectionId);
+
+        if (!targetSection || !targetSection.classList.contains("page-section")) {
+            return;
+        }
+
+        // Hide all sections
+        sections.forEach(section => {
+            section.classList.remove("active-section");
+        });
+
+        // Show selected section
+        targetSection.classList.add("active-section");
+
+        // Update active navigation link
+        navLinks.forEach(link => {
+
+            const isActive = link.getAttribute("href") === `#${sectionId}`;
+
+            link.classList.toggle("active", isActive);
+
+            if (isActive) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+
+        });
+
+        // Update browser URL
+        if (updateHistory) {
+            history.pushState(null, "", `#${sectionId}`);
+        }
+
+        // Close mobile navigation
+        if (navMenu) {
+            navMenu.classList.remove("open");
+        }
+
+        if (menuToggle) {
+            menuToggle.setAttribute("aria-expanded", "false");
+        }
+
+        // Start selected section at the top
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+
+    /* ================= NAVIGATION CLICK ================= */
+
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+
+        link.addEventListener("click", event => {
+
+            const sectionId = link.getAttribute("href").substring(1);
+            const targetSection = document.getElementById(sectionId);
+
+            if (targetSection && targetSection.classList.contains("page-section")) {
+                event.preventDefault();
+                showSection(sectionId);
+            }
+
+        });
+
+    });
+
+
+    /* ================= BROWSER BACK / FORWARD ================= */
+
+    window.addEventListener("popstate", () => {
+
+        const sectionId = window.location.hash.substring(1) || "home";
+
+        showSection(sectionId, false);
+
+    });
 
 
     /* ================= MOBILE MENU ================= */
 
-    if (menuToggle && navLinks) {
+    if (menuToggle && navMenu) {
 
         menuToggle.addEventListener("click", () => {
 
-            navLinks.classList.toggle("open");
+            const isOpen = navMenu.classList.toggle("open");
 
-            const icon = menuToggle.querySelector("i");
-
-            if (icon) {
-
-                if (navLinks.classList.contains("open")) {
-                    icon.classList.remove("fa-bars");
-                    icon.classList.add("fa-xmark");
-
-                    menuToggle.setAttribute(
-                        "aria-label",
-                        "Close navigation"
-                    );
-
-                } else {
-                    icon.classList.remove("fa-xmark");
-                    icon.classList.add("fa-bars");
-
-                    menuToggle.setAttribute(
-                        "aria-label",
-                        "Open navigation"
-                    );
-                }
-
-            }
-
-            menuToggle.setAttribute(
-                "aria-expanded",
-                navLinks.classList.contains("open")
-            );
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
 
         });
 
     }
 
 
-    /* ================= CLOSE MOBILE MENU ================= */
-
-    navItems.forEach((link) => {
-
-        link.addEventListener("click", () => {
-
-            if (navLinks) {
-                navLinks.classList.remove("open");
-            }
-
-            const icon = menuToggle?.querySelector("i");
-
-            if (icon) {
-                icon.classList.remove("fa-xmark");
-                icon.classList.add("fa-bars");
-            }
-
-            if (menuToggle) {
-                menuToggle.setAttribute(
-                    "aria-label",
-                    "Open navigation"
-                );
-
-                menuToggle.setAttribute(
-                    "aria-expanded",
-                    "false"
-                );
-            }
-
-        });
-
-    });
-
-
-    /* ================= HEADER SCROLL ================= */
-
-    const handleScroll = () => {
-
-        if (header) {
-
-            header.classList.toggle(
-                "scrolled",
-                window.scrollY > 30
-            );
-
-        }
-
-        /* Back to top button */
-
-        if (backToTop) {
-
-            backToTop.classList.toggle(
-                "show",
-                window.scrollY > 500
-            );
-
-        }
-
-    };
-
-
-    window.addEventListener(
-        "scroll",
-        handleScroll,
-        { passive: true }
-    );
-
-    handleScroll();
-
-
-    /* ================= BACK TO TOP ================= */
-
-    if (backToTop) {
-
-        backToTop.addEventListener("click", () => {
-
-            window.scrollTo({
-                top: 0,
-                behavior: "smooth"
-            });
-
-        });
-
-    }
-
-
-    /* ================= ACTIVE NAVIGATION ================= */
-
-    const sections = document.querySelectorAll("section[id]");
-
-    const updateActiveNavigation = () => {
-
-        const scrollPosition = window.scrollY + 150;
-
-        let currentSection = "";
-
-        sections.forEach((section) => {
-
-            const sectionTop = section.offsetTop;
-
-            const sectionHeight = section.offsetHeight;
-
-            const sectionId = section.getAttribute("id");
-
-            if (
-                scrollPosition >= sectionTop &&
-                scrollPosition < sectionTop + sectionHeight
-            ) {
-
-                currentSection = sectionId;
-
-            }
-
-        });
-
-        navItems.forEach((item) => {
-
-            item.classList.remove("active");
-
-            if (
-                currentSection &&
-                item.getAttribute("href") === `#${currentSection}`
-            ) {
-
-                item.classList.add("active");
-
-            }
-
-        });
-
-    };
-
-
-    window.addEventListener(
-        "scroll",
-        updateActiveNavigation,
-        { passive: true }
-    );
-
-    updateActiveNavigation();
-
-
-    /* ================= SCROLL REVEAL ================= */
-
-    const revealElements = document.querySelectorAll(
-        ".project-card, .skill-card, .stat-card, " +
-        ".education-card, .certification-card, " +
-        ".learning-item, .contact-card, " +
-        ".timeline-content"
-    );
-
-
-    if ("IntersectionObserver" in window) {
-
-        const revealObserver = new IntersectionObserver(
-            (entries, observer) => {
-
-                entries.forEach((entry) => {
-
-                    if (entry.isIntersecting) {
-
-                        entry.target.classList.add("visible");
-
-                        observer.unobserve(entry.target);
-
-                    }
-
-                });
-
-            },
-            {
-                threshold: 0.1
-            }
-        );
-
-
-        revealElements.forEach((element) => {
-
-            element.style.opacity = "0";
-
-            element.style.transform = "translateY(20px)";
-
-            element.style.transition =
-                "opacity 0.6s ease, transform 0.6s ease";
-
-            revealObserver.observe(element);
-
-        });
-
-
-        /* Dynamic visible styling */
-
-        const style = document.createElement("style");
-
-        style.textContent = `
-
-            .project-card.visible,
-            .skill-card.visible,
-            .stat-card.visible,
-            .education-card.visible,
-            .certification-card.visible,
-            .learning-item.visible,
-            .contact-card.visible,
-            .timeline-content.visible {
-
-                opacity: 1 !important;
-
-                transform: translateY(0) !important;
-
-            }
-
-        `;
-
-        document.head.appendChild(style);
-
+    /* ================= INITIAL SECTION ================= */
+
+    const initialSection = window.location.hash.substring(1) || "home";
+
+    if (
+        document.getElementById(initialSection) &&
+        document.getElementById(initialSection).classList.contains("page-section")
+    ) {
+        showSection(initialSection, false);
     } else {
-
-        /* Show all elements if IntersectionObserver is unavailable */
-
-        revealElements.forEach((element) => {
-
-            element.style.opacity = "1";
-
-            element.style.transform = "translateY(0)";
-
-        });
-
+        showSection("home", false);
     }
 
 
-    /* ================= SMOOTH ANCHOR LINKS ================= */
-
-    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-
-        anchor.addEventListener("click", function (event) {
-
-            const targetId = this.getAttribute("href");
-
-            if (!targetId || targetId === "#") {
-                return;
-            }
-
-            const target = document.querySelector(targetId);
-
-            if (target) {
-
-                event.preventDefault();
-
-                const headerHeight = header
-                    ? header.offsetHeight
-                    : 0;
-
-                const targetPosition =
-                    target.getBoundingClientRect().top +
-                    window.scrollY -
-                    headerHeight;
-
-                window.scrollTo({
-
-                    top: targetPosition,
-
-                    behavior: "smooth"
-
-                });
-
-            }
-
-        });
-
-    });
-
-
-    /* ================= PROJECT CARD TILT ================= */
+    /* ================= PROJECT CARD HOVER ================= */
 
     const projectCards = document.querySelectorAll(".project-card");
 
+    projectCards.forEach(card => {
 
-    projectCards.forEach((card) => {
-
-        card.addEventListener("mousemove", (event) => {
-
-            if (window.innerWidth < 900) {
-                return;
-            }
+        card.addEventListener("mousemove", event => {
 
             const rect = card.getBoundingClientRect();
 
             const x = event.clientX - rect.left;
-
             const y = event.clientY - rect.top;
 
             const centerX = rect.width / 2;
-
             const centerY = rect.height / 2;
 
-            const rotateX =
-                ((y - centerY) / centerY) * -2;
+            const rotateX = (centerY - y) / 45;
+            const rotateY = (x - centerX) / 45;
 
-            const rotateY =
-                ((x - centerX) / centerX) * 2;
-
-            card.style.transform = `
-                perspective(800px)
-                rotateX(${rotateX}deg)
-                rotateY(${rotateY}deg)
-                translateY(-7px)
-            `;
+            card.style.transform =
+                `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
 
         });
 
-
         card.addEventListener("mouseleave", () => {
-
             card.style.transform = "";
-
         });
 
     });
@@ -393,14 +169,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ================= CONSOLE MESSAGE ================= */
 
-    console.log(
-        "%cHello! 👋",
-        "font-size: 20px; font-weight: bold;"
-    );
-
-    console.log(
-        "%cWelcome to Sanskruti's portfolio.",
-        "font-size: 14px;"
-    );
+    console.log("Sanskruti Saste Portfolio Loaded Successfully!");
 
 });
