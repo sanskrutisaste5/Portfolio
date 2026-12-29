@@ -1,40 +1,30 @@
+
 /* =========================================================
    SANSKRUTI SASTE - PORTFOLIO
    JavaScript
 ========================================================= */
 
-
 document.addEventListener("DOMContentLoaded", () => {
-
 
     /* ================= ELEMENTS ================= */
 
-    const header =
-        document.querySelector(".header");
+    const header = document.querySelector(".header");
 
-    const menuToggle =
-        document.getElementById("menu-toggle");
+    const menuToggle = document.getElementById("menu-toggle");
 
-    const navLinks =
-        document.getElementById("nav-links");
+    const navLinks = document.getElementById("nav-links");
 
-    const navItems =
-        document.querySelectorAll(".nav-link");
+    const navItems = document.querySelectorAll(".nav-link");
 
-    const backToTop =
-        document.getElementById("back-to-top");
+    const backToTop = document.getElementById("back-to-top");
 
-    const currentYear =
-        document.getElementById("current-year");
+    const currentYear = document.getElementById("current-year");
 
 
     /* ================= CURRENT YEAR ================= */
 
     if (currentYear) {
-
-        currentYear.textContent =
-            new Date().getFullYear();
-
+        currentYear.textContent = new Date().getFullYear();
     }
 
 
@@ -46,32 +36,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
             navLinks.classList.toggle("open");
 
-            const icon =
-                menuToggle.querySelector("i");
+            const icon = menuToggle.querySelector("i");
 
-            if (navLinks.classList.contains("open")) {
+            if (icon) {
 
-                icon.classList.remove("fa-bars");
+                if (navLinks.classList.contains("open")) {
+                    icon.classList.remove("fa-bars");
+                    icon.classList.add("fa-xmark");
 
-                icon.classList.add("fa-xmark");
+                    menuToggle.setAttribute(
+                        "aria-label",
+                        "Close navigation"
+                    );
 
-                menuToggle.setAttribute(
-                    "aria-label",
-                    "Close navigation"
-                );
+                } else {
+                    icon.classList.remove("fa-xmark");
+                    icon.classList.add("fa-bars");
 
-            } else {
-
-                icon.classList.remove("fa-xmark");
-
-                icon.classList.add("fa-bars");
-
-                menuToggle.setAttribute(
-                    "aria-label",
-                    "Open navigation"
-                );
+                    menuToggle.setAttribute(
+                        "aria-label",
+                        "Open navigation"
+                    );
+                }
 
             }
+
+            menuToggle.setAttribute(
+                "aria-expanded",
+                navLinks.classList.contains("open")
+            );
 
         });
 
@@ -84,19 +77,28 @@ document.addEventListener("DOMContentLoaded", () => {
 
         link.addEventListener("click", () => {
 
-            navLinks.classList.remove("open");
+            if (navLinks) {
+                navLinks.classList.remove("open");
+            }
 
-            const icon =
-                menuToggle.querySelector("i");
+            const icon = menuToggle?.querySelector("i");
 
-            icon.classList.remove("fa-xmark");
+            if (icon) {
+                icon.classList.remove("fa-xmark");
+                icon.classList.add("fa-bars");
+            }
 
-            icon.classList.add("fa-bars");
+            if (menuToggle) {
+                menuToggle.setAttribute(
+                    "aria-label",
+                    "Open navigation"
+                );
 
-            menuToggle.setAttribute(
-                "aria-label",
-                "Open navigation"
-            );
+                menuToggle.setAttribute(
+                    "aria-expanded",
+                    "false"
+                );
+            }
 
         });
 
@@ -107,26 +109,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const handleScroll = () => {
 
-        if (window.scrollY > 30) {
+        if (header) {
 
-            header.classList.add("scrolled");
-
-        } else {
-
-            header.classList.remove("scrolled");
+            header.classList.toggle(
+                "scrolled",
+                window.scrollY > 30
+            );
 
         }
 
+        /* Back to top button */
 
-        /* Back to top */
+        if (backToTop) {
 
-        if (window.scrollY > 500) {
-
-            backToTop.classList.add("show");
-
-        } else {
-
-            backToTop.classList.remove("show");
+            backToTop.classList.toggle(
+                "show",
+                window.scrollY > 500
+            );
 
         }
 
@@ -138,7 +137,6 @@ document.addEventListener("DOMContentLoaded", () => {
         handleScroll,
         { passive: true }
     );
-
 
     handleScroll();
 
@@ -161,47 +159,43 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ================= ACTIVE NAVIGATION ================= */
 
-    const sections =
-        document.querySelectorAll("section[id]");
-
+    const sections = document.querySelectorAll("section[id]");
 
     const updateActiveNavigation = () => {
 
-        const scrollPosition =
-            window.scrollY + 150;
+        const scrollPosition = window.scrollY + 150;
+
+        let currentSection = "";
 
         sections.forEach((section) => {
 
-            const sectionTop =
-                section.offsetTop;
+            const sectionTop = section.offsetTop;
 
-            const sectionHeight =
-                section.offsetHeight;
+            const sectionHeight = section.offsetHeight;
 
-            const sectionId =
-                section.getAttribute("id");
+            const sectionId = section.getAttribute("id");
 
             if (
                 scrollPosition >= sectionTop &&
                 scrollPosition < sectionTop + sectionHeight
             ) {
 
-                navItems.forEach((item) => {
+                currentSection = sectionId;
 
-                    item.classList.remove("active");
+            }
 
-                });
+        });
 
-                const activeLink =
-                    document.querySelector(
-                        `.nav-link[href="#${sectionId}"]`
-                    );
+        navItems.forEach((item) => {
 
-                if (activeLink) {
+            item.classList.remove("active");
 
-                    activeLink.classList.add("active");
+            if (
+                currentSection &&
+                item.getAttribute("href") === `#${currentSection}`
+            ) {
 
-                }
+                item.classList.add("active");
 
             }
 
@@ -216,36 +210,31 @@ document.addEventListener("DOMContentLoaded", () => {
         { passive: true }
     );
 
-
     updateActiveNavigation();
 
 
     /* ================= SCROLL REVEAL ================= */
 
-    const revealElements =
-        document.querySelectorAll(
-            ".project-card, .skill-card, .stat-card, " +
-            ".education-card, .certification-card, " +
-            ".learning-item, .contact-card, " +
-            ".timeline-content"
-        );
+    const revealElements = document.querySelectorAll(
+        ".project-card, .skill-card, .stat-card, " +
+        ".education-card, .certification-card, " +
+        ".learning-item, .contact-card, " +
+        ".timeline-content"
+    );
 
 
-    const revealObserver =
-        new IntersectionObserver(
+    if ("IntersectionObserver" in window) {
+
+        const revealObserver = new IntersectionObserver(
             (entries, observer) => {
 
                 entries.forEach((entry) => {
 
                     if (entry.isIntersecting) {
 
-                        entry.target.classList.add(
-                            "visible"
-                        );
+                        entry.target.classList.add("visible");
 
-                        observer.unobserve(
-                            entry.target
-                        );
+                        observer.unobserve(entry.target);
 
                     }
 
@@ -258,78 +247,85 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
 
-    revealElements.forEach((element) => {
+        revealElements.forEach((element) => {
 
-        element.style.opacity = "0";
+            element.style.opacity = "0";
 
-        element.style.transform =
-            "translateY(20px)";
+            element.style.transform = "translateY(20px)";
 
-        element.style.transition =
-            "opacity 0.6s ease, transform 0.6s ease";
+            element.style.transition =
+                "opacity 0.6s ease, transform 0.6s ease";
 
-        revealObserver.observe(element);
+            revealObserver.observe(element);
 
-    });
+        });
 
 
-    /* Add visible class styling dynamically */
+        /* Dynamic visible styling */
 
-    const style =
-        document.createElement("style");
+        const style = document.createElement("style");
 
-    style.textContent = `
+        style.textContent = `
 
-        .project-card.visible,
-        .skill-card.visible,
-        .stat-card.visible,
-        .education-card.visible,
-        .certification-card.visible,
-        .learning-item.visible,
-        .contact-card.visible,
-        .timeline-content.visible {
+            .project-card.visible,
+            .skill-card.visible,
+            .stat-card.visible,
+            .education-card.visible,
+            .certification-card.visible,
+            .learning-item.visible,
+            .contact-card.visible,
+            .timeline-content.visible {
 
-            opacity: 1 !important;
+                opacity: 1 !important;
 
-            transform: translateY(0) !important;
+                transform: translateY(0) !important;
 
-        }
+            }
 
-    `;
+        `;
 
-    document.head.appendChild(style);
+        document.head.appendChild(style);
+
+    } else {
+
+        /* Show all elements if IntersectionObserver is unavailable */
+
+        revealElements.forEach((element) => {
+
+            element.style.opacity = "1";
+
+            element.style.transform = "translateY(0)";
+
+        });
+
+    }
 
 
     /* ================= SMOOTH ANCHOR LINKS ================= */
 
-    document.querySelectorAll(
-        'a[href^="#"]'
-    ).forEach((anchor) => {
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
 
         anchor.addEventListener("click", function (event) {
 
-            const targetId =
-                this.getAttribute("href");
+            const targetId = this.getAttribute("href");
 
-            if (
-                targetId === "#" ||
-                !targetId
-            ) {
+            if (!targetId || targetId === "#") {
                 return;
             }
 
-            const target =
-                document.querySelector(targetId);
+            const target = document.querySelector(targetId);
 
             if (target) {
 
                 event.preventDefault();
 
-                const headerHeight =
-                    header.offsetHeight;
+                const headerHeight = header
+                    ? header.offsetHeight
+                    : 0;
 
                 const targetPosition =
-                    target.offsetTop -
+                    target.getBoundingClientRect().top +
+                    window.scrollY -
                     headerHeight;
 
                 window.scrollTo({
@@ -349,65 +345,48 @@ document.addEventListener("DOMContentLoaded", () => {
 
     /* ================= PROJECT CARD TILT ================= */
 
-    const projectCards =
-        document.querySelectorAll(
-            ".project-card"
-        );
+    const projectCards = document.querySelectorAll(".project-card");
 
 
     projectCards.forEach((card) => {
 
-        card.addEventListener(
-            "mousemove",
-            (event) => {
+        card.addEventListener("mousemove", (event) => {
 
-                if (
-                    window.innerWidth < 900
-                ) {
-                    return;
-                }
-
-                const rect =
-                    card.getBoundingClientRect();
-
-                const x =
-                    event.clientX -
-                    rect.left;
-
-                const y =
-                    event.clientY -
-                    rect.top;
-
-                const centerX =
-                    rect.width / 2;
-
-                const centerY =
-                    rect.height / 2;
-
-                const rotateX =
-                    ((y - centerY) / centerY) * -2;
-
-                const rotateY =
-                    ((x - centerX) / centerX) * 2;
-
-                card.style.transform =
-                    `perspective(800px)
-                     rotateX(${rotateX}deg)
-                     rotateY(${rotateY}deg)
-                     translateY(-7px)`;
-
+            if (window.innerWidth < 900) {
+                return;
             }
-        );
+
+            const rect = card.getBoundingClientRect();
+
+            const x = event.clientX - rect.left;
+
+            const y = event.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+
+            const centerY = rect.height / 2;
+
+            const rotateX =
+                ((y - centerY) / centerY) * -2;
+
+            const rotateY =
+                ((x - centerX) / centerX) * 2;
+
+            card.style.transform = `
+                perspective(800px)
+                rotateX(${rotateX}deg)
+                rotateY(${rotateY}deg)
+                translateY(-7px)
+            `;
+
+        });
 
 
-        card.addEventListener(
-            "mouseleave",
-            () => {
+        card.addEventListener("mouseleave", () => {
 
-                card.style.transform = "";
+            card.style.transform = "";
 
-            }
-        );
+        });
 
     });
 
